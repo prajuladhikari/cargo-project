@@ -60,6 +60,7 @@ export async function fetchFlightSchedules({ date, iataCodes, airportsByIata }) 
       const arr = airportsByIata.get(flight.arrivalAirport);
       if (!dep || !arr || flight.flightDate !== date) continue;
       results.push({
+        departureNode: dep._id, arrivalNode: arr._id,
         provider: 'airlabs', providerFlightId: flight.providerFlightId, flightNumber: flight.flightNumber,
         airline: flight.airline,
         departureAirport: { nodeId: dep.nodeId, iataCode: flight.departureAirport, name: dep.name, timezone: dep.timezone || '' },

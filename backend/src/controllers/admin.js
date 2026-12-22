@@ -167,8 +167,11 @@ export const addLogisticsConnection = asyncHandler(async (req, res) => {
   if (!value.from || !value.to || value.from === value.to || !['road', 'air', 'sea'].includes(value.mode) ||
       !Number.isFinite(value.distanceKm) || value.distanceKm < 0 || !Number.isFinite(value.durationHours) || value.durationHours < 0)
     throw new HttpError(400, 'Invalid logistics connection');
-  const count = await LogisticsNode.countDocuments({ nodeId: { $in: [value.from, value.to] } });
-  if (count !== 2) throw new HttpError(400, 'Both connection nodes must exist');
+  const nodes = await LogisticsNode.find({ nodeId: { $in: [value.from, value.to] } }).select('_id nodeId');
+  if (nodes.length !== 2) throw new HttpError(400, 'Both connection nodes must exist');
+  const nodesByCode = new Map(nodes.map((node) => [node.nodeId, node._id]));
+  value.fromNode = nodesByCode.get(value.from);
+  value.toNode = nodesByCode.get(value.to);
   try { res.status(201).json(await LogisticsConnection.create(value)); }
   catch (error) {
     if (error?.code === 11000) throw new HttpError(409, 'Connection already exists');

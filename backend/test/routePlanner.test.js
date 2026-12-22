@@ -5,6 +5,7 @@ import { connectDB } from '../src/config/db.js';
 import { aStar, haversineDistance } from '../src/services/aStar.js';
 import { planShipmentRoute } from '../src/services/routePlanner.js';
 import { Flight } from '../src/models/Flight.js';
+import { LogisticsNode } from '../src/models/LogisticsNode.js';
 
 const ROUTE_TEST_URI = process.env.MONGODB_URI_ROUTE_TEST || 'mongodb://127.0.0.1:27017/cargo_route_test';
 before(async () => {
@@ -96,7 +97,10 @@ describe('shipment route planner', () => {
 
   it('uses a directional stored flight and returns its schedule metadata', async () => {
     await planShipmentRoute({ shipmentType: 'Domestic', senderAddress: 'Kathmandu', destinationCity: 'Pokhara', destinationCountry: 'Nepal' });
+    const airports = await LogisticsNode.find({ nodeId: { $in: ['KTM_AIR', 'JFK'] } }).select('_id nodeId').lean();
+    const nodeIds = new Map(airports.map((airport) => [airport.nodeId, airport._id]));
     await Flight.create({
+      departureNode: nodeIds.get('KTM_AIR'), arrivalNode: nodeIds.get('JFK'),
       provider: 'test-provider', flightNumber: 'TP101', airline: { name: 'Test Air', iataCode: 'TP' },
       departureAirport: { nodeId: 'KTM_AIR', iataCode: 'KTM', name: 'Tribhuvan International Airport', timezone: 'Asia/Kathmandu' },
       arrivalAirport: { nodeId: 'JFK', iataCode: 'JFK', name: 'John F. Kennedy International Airport', timezone: 'America/New_York' },

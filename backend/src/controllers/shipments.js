@@ -33,9 +33,6 @@ export const create = asyncHandler(async (req, res) => {
   const { error, value } = parseShipment(req.body);
   if (error) throw new HttpError(400, error);
 
-  // status, trackingId and estimatedDelivery are decided here, never by the client
-  // A shipment booking must not depend on optional route or flight-provider
-  // availability. Save the booking and let an admin refresh its route later.
   const [routeResult, pricingPlan] = await Promise.allSettled([planShipmentRoute(value), calculateBookingPricing(value)]);
   const routePlan = routeResult.status === 'fulfilled' ? routeResult.value : {
     route: [], routeDistanceKm: 0, routeDurationHours: 0, routeCalculatedBy: '', flightDataSource: 'unavailable',

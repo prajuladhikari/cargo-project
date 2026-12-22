@@ -8,6 +8,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
+    "db:backfill-refs": "node scripts/backfill-model-refs.js",
+    "db:verify-refs": "node scripts/verify-model-refs.js",
     "seed:reference-rates": "node scripts/seed-reference-rates.js",
     "test": "node --test test/api.test.js test/routePlanner.test.js test/pricingCalculator.test.js"
   },

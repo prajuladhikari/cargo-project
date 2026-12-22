@@ -8,6 +8,8 @@ const airportSchema = new mongoose.Schema({
 }, { _id: false });
 
 const flightSchema = new mongoose.Schema({
+  departureNode: { type: mongoose.Schema.Types.ObjectId, ref: 'LogisticsNode', required: true, index: true },
+  arrivalNode: { type: mongoose.Schema.Types.ObjectId, ref: 'LogisticsNode', required: true, index: true },
   provider: { type: String, required: true, trim: true, index: true },
   providerFlightId: { type: String, default: '', trim: true },
   flightNumber: { type: String, required: true, trim: true, uppercase: true },

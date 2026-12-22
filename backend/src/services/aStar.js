@@ -1,4 +1,4 @@
-/** Great-circle distance in kilometres between two latitude/longitude points. */
+
 export function haversineDistance(a, b) {
   const toRadians = (degrees) => (degrees * Math.PI) / 180;
   const earthRadiusKm = 6371.0088;
@@ -16,8 +16,14 @@ export function haversineDistance(a, b) {
 }
 
 class MinHeap {
-  constructor() { this.items = []; }
-  get size() { return this.items.length; }
+  constructor() {
+    this.items = [];
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
   push(item) {
     this.items.push(item);
     let index = this.items.length - 1;
@@ -62,10 +68,12 @@ class MinHeap {
 export function aStar(graph, startId, goalId, { heuristicScale = 0 } = {}) {
   if (!graph?.nodes?.has(startId)) throw new Error(`Unknown start node: ${startId}`);
   if (!graph.nodes.has(goalId)) throw new Error(`Unknown goal node: ${goalId}`);
-  if (!Number.isFinite(heuristicScale) || heuristicScale < 0)
+  if (!Number.isFinite(heuristicScale) || heuristicScale < 0) {
     throw new Error('heuristicScale must be a non-negative number');
+  }
 
-  const heuristic = (id) => haversineDistance(graph.nodes.get(id), graph.nodes.get(goalId)) * heuristicScale;
+  const heuristic = (id) =>
+    haversineDistance(graph.nodes.get(id), graph.nodes.get(goalId)) * heuristicScale;
   const open = new MinHeap();
   const bestCost = new Map([[startId, 0]]);
   const previous = new Map();
@@ -92,14 +100,19 @@ export function aStar(graph, startId, goalId, { heuristicScale = 0 } = {}) {
       nodeIds.reverse();
       edges.reverse();
       return {
-        nodeIds, edges, totalCost: current.cost, nodesExplored,
+        nodeIds,
+        edges,
+        totalCost: current.cost,
+        nodesExplored,
         computationMs: Math.round((performance.now() - started) * 1000) / 1000,
       };
     }
 
     for (const edge of graph.edges.get(current.id) || []) {
       if (!graph.nodes.has(edge.to)) throw new Error(`Edge points to unknown node: ${edge.to}`);
-      if (!Number.isFinite(edge.cost) || edge.cost < 0) throw new Error('A* requires non-negative finite edge costs');
+      if (!Number.isFinite(edge.cost) || edge.cost < 0) {
+        throw new Error('A* requires non-negative finite edge costs');
+      }
       const tentative = current.cost + edge.cost;
       if (tentative >= (bestCost.get(edge.to) ?? Infinity)) continue;
       bestCost.set(edge.to, tentative);

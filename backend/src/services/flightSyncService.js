@@ -17,7 +17,8 @@ export async function seedFallbackFlights(start = new Date()) {
       const scheduledDeparture = new Date(base); scheduledDeparture.setUTCHours(hours, mins, 0, 0);
       const scheduledArrival = new Date(+scheduledDeparture + minutes * 60000);
       const depNode = byIata.get(dep); const arrNode = byIata.get(arr);
-      const doc = { provider: 'sample', flightNumber, airline: { name: airlineName, iataCode: airlineIata },
+      const doc = { departureNode: depNode._id, arrivalNode: arrNode._id,
+        provider: 'sample', flightNumber, airline: { name: airlineName, iataCode: airlineIata },
         departureAirport: { nodeId: depNode.nodeId, iataCode: dep, name: depNode.name, timezone: depNode.timezone },
         arrivalAirport: { nodeId: arrNode.nodeId, iataCode: arr, name: arrNode.name, timezone: arrNode.timezone },
         scheduledDeparture, scheduledArrival, departureTimezone: depNode.timezone, arrivalTimezone: arrNode.timezone,
